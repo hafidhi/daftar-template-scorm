@@ -18,7 +18,9 @@ import {
     FaMoon,
     FaSun,
     FaSearch,
-    FaGithub, // Ikon GitHub
+    FaGithub,
+    FaCopy,
+    FaCheck,
 } from 'react-icons/fa'
 import type { IconType } from 'react-icons'
 import './App.css'
@@ -27,7 +29,7 @@ interface Template {
     id: string
     title: string
     subtitle: string
-    gitUrl: string // URL GitHub
+    gitUrl: string
     techs: {
         icon: IconType
         name: string
@@ -80,6 +82,9 @@ function App() {
     const [dark, setDark] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
     const [isScrolled, setIsScrolled] = useState(false)
+    const [copiedTemplateId, setCopiedTemplateId] = useState<string | null>(
+        null,
+    )
     const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -89,6 +94,17 @@ function App() {
     const handleScroll = () => {
         if (scrollContainerRef.current) {
             setIsScrolled(scrollContainerRef.current.scrollTop > 0)
+        }
+    }
+
+    const handleCopyGitClone = async (template: Template) => {
+        const gitCloneCommand = `git clone ${template.gitUrl}.git`
+        try {
+            await navigator.clipboard.writeText(gitCloneCommand)
+            setCopiedTemplateId(template.id)
+            setTimeout(() => setCopiedTemplateId(null), 2000)
+        } catch (error) {
+            console.error('Gagal menyalin:', error)
         }
     }
 
@@ -512,22 +528,53 @@ function App() {
                                                         {template.subtitle}
                                                     </p>
                                                 </div>
-                                                {/* Tombol GitHub - selalu ditampilkan */}
-                                                <motion.a
-                                                    href={template.gitUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    whileHover={{
-                                                        scale: 1.03,
-                                                    }}
-                                                    whileTap={{
-                                                        scale: 0.97,
-                                                    }}
-                                                    className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-800 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors duration-300 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:hover:bg-slate-600"
-                                                >
-                                                    <FaGithub className="h-4 w-4" />
-                                                    Buka GitHub
-                                                </motion.a>
+                                                {/* Tombol aksi: GitHub & Salin Git Clone (sekarang sebaris, ikon saja) */}
+                                                <div className="flex flex-row gap-2 sm:shrink-0 sm:items-start">
+                                                    <motion.a
+                                                        href={template.gitUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        whileHover={{
+                                                            scale: 1.1,
+                                                        }}
+                                                        whileTap={{
+                                                            scale: 0.9,
+                                                        }}
+                                                        className="group relative inline-flex items-center justify-center h-10 w-10 rounded-full bg-slate-800 text-white shadow-lg transition-colors duration-300 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 dark:bg-slate-700 dark:hover:bg-slate-600"
+                                                    >
+                                                        <FaGithub className="h-4 w-4" />
+                                                        <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-800 dark:bg-slate-700 px-2 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none">
+                                                            Buka GitHub
+                                                        </span>
+                                                    </motion.a>
+                                                    <motion.button
+                                                        onClick={() =>
+                                                            handleCopyGitClone(
+                                                                template,
+                                                            )
+                                                        }
+                                                        whileHover={{
+                                                            scale: 1.1,
+                                                        }}
+                                                        whileTap={{
+                                                            scale: 0.9,
+                                                        }}
+                                                        className="group relative cursor-pointer inline-flex items-center justify-center h-10 w-10 rounded-full border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 shadow-sm transition-colors duration-300 hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                                                    >
+                                                        {copiedTemplateId ===
+                                                        template.id ? (
+                                                            <FaCheck className="h-4 w-4 text-emerald-500" />
+                                                        ) : (
+                                                            <FaCopy className="h-4 w-4" />
+                                                        )}
+                                                        <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-800 dark:bg-slate-700 px-2 py-1 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none">
+                                                            {copiedTemplateId ===
+                                                            template.id
+                                                                ? 'Tersalin!'
+                                                                : 'Salin Git Clone'}
+                                                        </span>
+                                                    </motion.button>
+                                                </div>
                                             </div>
 
                                             {/* Teknologi yang digunakan */}
